@@ -1,0 +1,10 @@
+{
+  "profiles": [],
+  "refreshMinutes": 5,
+  "radarMinutes": 0,
+  "alerts": false,
+  "radarAlerts": false,
+  "showNames": true,
+  "menuLayout": "automatic",
+  "keepHistory": true
+}
