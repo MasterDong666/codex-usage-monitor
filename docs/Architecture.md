@@ -33,3 +33,13 @@ A reading checks the user identity before and after fetching limits, and validat
 [RadarArchive](../Sources/UsageCore/RadarArchive.swift) rotates providers and rejects a timeline older than the latest known post. It stores up to 200 posts and 2,048 IDs. Persistence precedes notification. A crash between those operations can suppress a notification. Old initial imports are quiet except for fresh announcements and still-actionable forecasts.
 
 Only a newly read account snapshot can establish an observed increase. A full balance, missing baseline or delayed rollout may prevent confirmation. Public providers may omit replies or stop working. The UI keeps the last successful check separate from the latest attempt.
+
+## Optional cloud monitor
+
+A five-minute Cron Trigger calls one named SQLite Durable Object. The [feed adapter](../cloud/src/feeds.mjs) alternates TiboSay RSS and FxEmbed, with Nitter as a fallback. It rejects malformed, stale and regressing timelines. The [rule port](../cloud/src/rules.mjs) follows the desktop rules. It handles only public text. The desktop account reader has no cloud equivalent.
+
+The [monitor](../cloud/src/monitor.mjs) serializes checks and tests, remembers up to 1,500 IDs and checkpoints a bounded outbox of 24 signals before sending. It retains recent completion timestamps to suppress older matching forecasts across mirrors. The first import skips posts older than five minutes. Later scans can catch up on two hours of posts. Each poll tries up to three deliveries, with forecasts first. An explicit deadline expires a forecast. Other signals expire after two hours. Failed deliveries are retried even when the next feed request fails. Each positive acknowledgement is persisted separately. A lost acknowledgement can cause a duplicate. Prolonged outages, bursts and mirror omissions can lose messages.
+
+The [Worker](../cloud/src/worker.mjs) accepts a bearer token on GET /v1/status, POST /v1/test and POST /v1/check. The last two accept no payload and are limited to one attempt per 30 and 60 seconds respectively. The Mac client only uses the first two. Status never contains posts or secrets. The test route sends a fixed notification. A check reads fixed public sources and can dispatch real alerts. Cron runs independently of all three routes.
+
+Run `node --test cloud/test/*.test.mjs` to exercise the Worker logic offline. The fixtures use invented IDs and text. The deployable module imports only Cloudflare runtime primitives and repository files.

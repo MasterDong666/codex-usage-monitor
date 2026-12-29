@@ -1,0 +1,11 @@
+{
+  "name": "codex-radar-notifier",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "durable_objects": { "bindings": [{ "name": "MONITOR", "class_name": "RadarMonitor" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RadarMonitor"] }]
+}

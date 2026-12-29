@@ -46,3 +46,9 @@ radar.json
 *.heic
 *.mov
 !docs/images/*.png
+# Local Cloudflare configuration, state and deployment tools
+.wrangler/
+.dev.vars*
+node_modules/
+.wrangler-config/
+wrangler.local.*

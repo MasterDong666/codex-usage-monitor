@@ -27,3 +27,11 @@ Data lives in the current user's **Library → Application Support → Codex Rad
 - Never share your Codex home, support directory or login URL. If you suspect credential exposure, revoke affected sessions through the provider and review account activity.
 
 The current release is ad-hoc signed. The published SHA-256 manifest checks download integrity, but a checksum hosted with a binary does not establish publisher identity. Inspect the tagged source and build locally if needed.
+
+## Optional self-hosted alerts
+
+- The Mac sends only a separate bearer token to the exact workers.dev origin paired by the user. The origin and token are stored together as a non-synchronizing login Keychain item. Pair only with your own deployment. A re-signed build can trigger a Keychain approval prompt.
+- Workers Secrets hold RADAR_TOKEN and BARK_KEY. The Worker handles public announcements, provider metadata, temporary delivery signals, deduplication IDs and health counters. The app has no endpoint for uploading account details, personal quotas, activity, cookies or device keys. No service is operated by the project maintainer.
+- The Worker posts a device key and notification content to the fixed Bark gateway over HTTPS. Cloudflare and Bark are trusted processors. Payloads are not end-to-end encrypted. APNs and lock-screen previews may show alerts. HTTPS endpoints can see ordinary network metadata. Free sources are unofficial and cannot authenticate the author's statements.
+- Production code does not log request bodies, tokens or upstream errors. Avoid logging request headers in your own tooling. Keep deployment credentials in the OS keychain and use encrypted [Worker Secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Never put them in Git, plaintext configuration or command arguments.
+- A leaked pairing token allows status reads, fixed test requests and throttled checks. Replace it in Cloudflare and re-pair the Mac. Revoke exposed Bark keys at the device and update the Worker. Unpairing does not pause Cron. See the [deployment guide](docs/Cloud.md) for cleanup.

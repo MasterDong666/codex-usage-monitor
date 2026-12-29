@@ -22,11 +22,12 @@ Which account has enough capacity for the next coding session? A single percenta
 - **Follow trends.** Review up to 90 days of local samples. Charts separate reset cycles. Optional daily token totals stay separate from quota percentages.
 - **Get notified.** Enable alerts for remaining capacity below 20%, 10% and 5%, or observed recovery. Enable launch at login in Settings.
 - **Watch public reset news.** Optionally follow public posts and replies from [@thsottiaux](https://x.com/thsottiaux). On-device English rules distinguish forecasts, completion reports and policy changes. A completion report triggers fresh reads for the first two accounts. It cannot prove an individual reset.
+- **Get alerts while your Mac is off.** [Set up phone alerts](docs/Cloud.md) to receive public announcements through Bark on iPhone or a paired Apple Watch.
 
 ## Install
 
 1. Install a compatible, OpenAI-signed Codex executable, such as the one bundled in the ChatGPT or Codex Mac app. Subscription data requires a supported ChatGPT login. API-key-only sessions and ChatGPT web message counts are outside the scope of this tool.
-2. Get **Codex-Radar-1.0.0-arm64.zip** and **SHA256SUMS.txt** from [Releases](https://github.com/MasterDong666/codex-usage-monitor/releases/latest). In their download folder run `shasum -a 256 -c SHA256SUMS.txt`. Stop if verification fails.
+2. Get **Codex-Radar-1.1.0-arm64.zip** and **SHA256SUMS.txt** from [Releases](https://github.com/MasterDong666/codex-usage-monitor/releases/latest). In their download folder run `shasum -a 256 -c SHA256SUMS.txt`. Stop if verification fails.
 3. Unzip, move **Codex Radar.app** to Applications and open it. Look for a gauge in the menu bar. There is no Dock icon. If the menu is crowded, reopen the app from Spotlight.
 
 The binary is ad-hoc signed and has no Apple Developer ID notarization. macOS may block downloaded copies. If this happens, review the source and build locally. Keep Gatekeeper enabled.
@@ -40,14 +41,25 @@ The binary is ad-hoc signed and has no Apple Developer ID notarization. macOS ma
 | 使用历史 | Inspect the selected account and time range, or clear its sampling history. |
 | 设置 | Change refresh frequency, enable notifications and test delivery, or configure launch at login. |
 | Tibo · X → 自动检查 | Opt into public feeds. The initial interval is five minutes, adjustable from 1 to 1,440 minutes. 立即检查 performs a manual check. X alerts have their own switch. |
+| 设置 → 手机推送 → 配置与状态… | Pair your own Worker, check the last successful poll and send a test notification. |
 
 Account deadlines use the Mac’s time zone. Announcement times use Beijing time. Unknown timing stays unknown. Public mirrors can miss posts or go offline, and the classifier can miss implied or image-only announcements. A failed poll preserves the last successful timestamp.
+
+## Phone alerts while your Mac sleeps
+
+The optional [cloud setup](docs/Cloud.md) runs in your own [Cloudflare Workers Free account](https://developers.cloudflare.com/durable-objects/platform/pricing/). By default, a Worker checks Tibo’s public posts and replies every five minutes. A SQLite-backed Durable Object tracks delivery and filters duplicates. [Bark](https://github.com/Finb/Bark) delivers announcements with Beijing times and a link to the original post. No paid X or AI API is required.
+
+1. Allow Bark notifications on your iPhone. For [Apple Watch mirroring](https://support.apple.com/en-us/108369), enable Bark under **Watch → Notifications**. Apple normally shows the alert on one device at a time.
+2. Deploy the Worker with the Bark device key in a Cloudflare secret. Pair the Mac using the Worker URL and a separate pairing key, saved in macOS Keychain. Send a test and confirm receipt on your device.
+3. To stop cloud checks, remove the Cron Trigger in Cloudflare. Mac notification settings and unpairing affect only this Mac.
+
+Free feeds and push delivery have no service guarantee. Alerts can be late or missed. The Worker never receives ChatGPT credentials, account quotas or usage history. Personal recovery checks still require the Mac app.
 
 ## Under the hood
 
 The [SwiftUI and AppKit shell](Sources/Monitor) drives a [Swift core](Sources/UsageCore) over the signed CLI’s local [app-server protocol](https://developers.openai.com/codex/app-server/). A quota read checks identity before and after the request. Independent profiles use separate Codex home directories and the macOS Keychain. Opting into the default session retains Codex’s existing credential policy.
 
-There is no project backend, analytics SDK or paid API requirement. Account queries use Codex’s normal network connection. Optional public feeds use a separate credential-free HTTPS client. See [data boundaries](SECURITY.md) and [design notes](docs/Architecture.md).
+There is no developer-operated backend, analytics SDK or paid API requirement. Account queries use Codex’s normal network connection. Optional public feeds use a separate credential-free HTTPS client. See [data boundaries](SECURITY.md) and [design notes](docs/Architecture.md).
 
 ## Build and verify
 

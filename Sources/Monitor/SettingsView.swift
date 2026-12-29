@@ -279,6 +279,7 @@ struct PreferencesPage: View {
                         Button("打开系统设置中的登录项") { SMAppService.openSystemSettingsLoginItems() }
                     }
                 }
+                PhonePushSettings()
                 Card {
                     switchRow("额度提醒", Binding(get: { model.settings.alerts }, set: { value in model.enableAlerts(value) })).disabled(services.requesting)
                     Text("剩余低于 20%、10% 或 5% 时提醒。每次跨过多个阈值只发送最紧急的一条。收到额度回升或恢复可用的确认后再通知。")
